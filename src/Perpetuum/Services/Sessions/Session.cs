@@ -193,7 +193,12 @@ namespace Perpetuum.Services.Sessions
                 OnCharacterDeselected(selectedCharacter);
 
                 Character = Character.None;
-                _accessLevel = AccessLevel.normal;
+                // Load AccessLevel from DB instead of changing AccessLevel to normal.
+                // alternate fix : remove the whole snippet to use in memory value.
+                var account = _accountManager.Repository.Get(AccountId);
+                _accessLevel = account != null
+                    ? account.AccessLevel | AccessLevel.normal
+                    : AccessLevel.normal;
             });
         }
 
