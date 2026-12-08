@@ -721,7 +721,7 @@ namespace Perpetuum.Zones.PBS
 
             var pbsRepairFacility =
                 Entity.Factory.CreateWithRandomEID(EntityDefault.GetByName(DefinitionNames.PBS_FACILITY_REPAIR).Definition);
-            pbsRefineryFacility.Owner = dockingBase.Owner;
+            pbsRepairFacility.Owner = dockingBase.Owner;
             dockingBase.AddChild(pbsRepairFacility);
 
             var pbsReprocessorFacility =
