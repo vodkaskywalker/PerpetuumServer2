@@ -242,7 +242,11 @@ namespace Perpetuum.Bootstrapper
                     case HostState.Stopping:
                         {
                             _container.Resolve<IProcessManager>().Stop();
-                            ReleaseAllUpnp();
+                            GlobalConfiguration cfg = _container.Resolve<GlobalConfiguration>();
+                            if (cfg.EnableUpnp)
+                            {
+                                ReleaseAllUpnp();
+                            }
                             sender.State = HostState.Off;
                             break;
                         }
@@ -271,6 +275,12 @@ namespace Perpetuum.Bootstrapper
         {
             try
             {
+                GlobalConfiguration cfg = _container.Resolve<GlobalConfiguration>();
+                if (!cfg.EnableUpnp)
+                {
+                    return;
+                }
+
                 using var source = new CancellationTokenSource(5000);
                 var device = OpenNat.Discoverer.DiscoverDeviceAsync(PortMapper.Upnp, source.Token).Result;
                 if (device == null)
@@ -282,6 +292,11 @@ namespace Perpetuum.Bootstrapper
                 mappings
                     .Where(m => m.Description == _upnpDescription)
                     .ForEach(m => device.DeletePortMapAsync(m).Wait());
+            }
+            catch (SharpOpenNat.NatDeviceNotFoundException)
+            {
+                // Expected on networks without a UPnP-capable gateway; not an error.
+                Logger.Info("[UPNP] ReleaseAllUpnp: no UPnP device found, nothing to release.");
             }
             catch (Exception ex)
             {
@@ -332,6 +347,10 @@ namespace Perpetuum.Bootstrapper
                 }
 
                 success = true;
+            }
+            catch (SharpOpenNat.NatDeviceNotFoundException)
+            {
+                Logger.Info("[UPNP] TryInitUpnp: no UPnP device found, port mapping skipped.");
             }
             catch (Exception ex)
             {
