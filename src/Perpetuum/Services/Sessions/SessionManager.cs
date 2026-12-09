@@ -28,8 +28,14 @@ namespace Perpetuum.Services.Sessions
 
         public SessionManager(GlobalConfiguration globalConfiguration,IHostStateService hostStateService,Session.Factory sessionFactory,IRelayStateService relayStateService,ISteamManager steamManager)
         {
-            var relayEndPoint = new IPEndPoint(IPAddress.Any,globalConfiguration.ListenerPort);
+            IPAddress listenIp;
+            if (string.IsNullOrWhiteSpace(globalConfiguration.ListenerIP) ||
+                !IPAddress.TryParse(globalConfiguration.ListenerIP, out listenIp))
+            {
+                listenIp = IPAddress.Loopback;
+            }
 
+            var relayEndPoint = new IPEndPoint(listenIp, globalConfiguration.ListenerPort);
             _listener = new TcpListener(relayEndPoint);
             _globalConfiguration = globalConfiguration;
             _sessionFactory = sessionFactory;

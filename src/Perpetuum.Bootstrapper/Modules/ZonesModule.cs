@@ -146,7 +146,16 @@ namespace Perpetuum.Bootstrapper.Modules
                 {
                     Zone zone = ctx.ResolveKeyed<Zone>(configuration.Type);
                     zone.Configuration = configuration;
-                    zone.Listener = new TcpListener(new IPEndPoint(IPAddress.Any, configuration.ListenerPort));
+                    var zoneGlobalConfig = ctx.Resolve<GlobalConfiguration>();
+
+                    IPAddress zoneListenIp;
+                    if (string.IsNullOrWhiteSpace(zoneGlobalConfig.ListenerIP) ||
+                        !IPAddress.TryParse(zoneGlobalConfig.ListenerIP, out zoneListenIp))
+                    {
+                        zoneListenIp = IPAddress.Loopback;
+                    }
+
+                    zone.Listener = new TcpListener(new IPEndPoint(zoneListenIp, configuration.ListenerPort));
                     zone.ZoneEffectHandler = ctx.Resolve<Func<IZone, IZoneEffectHandler>>().Invoke(zone);
                     zone.UnitService = ctx.Resolve<ZoneUnitServiceFactory>().Invoke(zone);
                     zone.Weather = ctx.Resolve<IWeatherService>();

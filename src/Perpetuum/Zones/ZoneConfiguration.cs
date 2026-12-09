@@ -49,7 +49,9 @@ namespace Perpetuum.Zones
                     Name = record.GetValue<string>("name"),
                     Fertility = record.GetValue<int>("fertility"),
                     PluginName = record.GetValue<string>("zoneplugin"),
-                    //ListenerAddress = "127.0.0.1",
+                    ListenerAddress = !string.IsNullOrWhiteSpace(_globalConfiguration.ListenerIP)
+                        ? _globalConfiguration.ListenerIP
+                        : "127.0.0.1",
                     ListenerPort = port++,
                     NpcSpawnId = record.GetValue<int?>("spawnid") ?? 0,
                     Protected = record.GetValue<bool>("protected"),
